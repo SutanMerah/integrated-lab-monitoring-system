@@ -1,0 +1,5 @@
+-- Phase 2: GRANT statements for admin_role and client_role on LAB_CORE objects
+-- Example pattern (objects created in Phase 2):
+--
+-- GRANT SELECT, INSERT, UPDATE, DELETE ON lab_core.command_queue TO admin_role;
+-- GRANT SELECT, UPDATE ON lab_core.client_status TO client_role;

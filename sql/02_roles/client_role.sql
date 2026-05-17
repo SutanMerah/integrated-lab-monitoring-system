@@ -1,0 +1,5 @@
+-- Phase 2: Student / lab terminal role (Oracle ROLE)
+--
+-- CREATE ROLE client_role;
+-- GRANT CONNECT TO client_role;
+-- Privileges on LAB_CORE objects are granted in sql/08_grants/

@@ -1,0 +1,11 @@
+-- Phase 2: Schema owner (LAB_CORE)
+-- Run as a privileged DBA account — not from the desktop application.
+--
+-- Example:
+-- CREATE USER lab_core IDENTIFIED BY "<secure_password>"
+--   DEFAULT TABLESPACE users
+--   QUOTA UNLIMITED ON users;
+-- GRANT CREATE SESSION, CREATE TABLE, CREATE VIEW, CREATE PROCEDURE,
+--       CREATE TRIGGER, CREATE SEQUENCE TO lab_core;
+
+-- Business tables, procedures, and triggers are defined in later phases.

@@ -1,0 +1,5 @@
+-- Phase 2: Administrator role (Oracle ROLE — not application-level roles)
+--
+-- CREATE ROLE admin_role;
+-- GRANT CONNECT TO admin_role;
+-- Privileges on LAB_CORE objects are granted in sql/08_grants/

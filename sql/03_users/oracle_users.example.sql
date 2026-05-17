@@ -1,0 +1,13 @@
+-- Phase 2: Oracle USER accounts (DBMS authentication — no tbl_users)
+-- Replace passwords before running in any environment.
+--
+-- Administrator example:
+-- CREATE USER admin_lab IDENTIFIED BY "<admin_password>";
+-- GRANT CONNECT, admin_role TO admin_lab;
+--
+-- Student terminal examples:
+-- CREATE USER client_pc01 IDENTIFIED BY "<pc01_password>";
+-- GRANT CONNECT, client_role TO client_pc01;
+--
+-- CREATE USER client_pc02 IDENTIFIED BY "<pc02_password>";
+-- GRANT CONNECT, client_role TO client_pc02;

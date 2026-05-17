@@ -1,0 +1,1 @@
+"""Administrator desktop client (tkinter)."""
