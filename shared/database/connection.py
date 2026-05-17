@@ -1,75 +1,48 @@
-from __future__ import annotations
+"""Backward-compatible re-exports; prefer oracle_connection and session_manager."""
 
-from dataclasses import dataclass
-from typing import Any
+from __future__ import annotations
 
 import oracledb
 
-from shared.config.settings import get_settings
-from shared.logging.logger import get_logger
+from shared.database.oracle_connection import (
+    OracleConnectionError,
+    OracleCredentials,
+    OracleHealthStatus,
+    OracleSession,
+    close_connection,
+    establish_session,
+    fetch_session_user,
+    health_check,
+    log_oracle_error,
+    open_connection,
+    sanitize_error_message,
+    validate_connection,
+    validate_oracle_session,
+)
 
-logger = get_logger(__name__)
-
-
-class OracleConnectionError(Exception):
-    """Raised when Oracle rejects or cannot establish a connection."""
-
-
-@dataclass(frozen=True)
-class OracleSession:
-    """Represents an authenticated Oracle session (USER login validated by DBMS)."""
-
-    username: str
-    connection: oracledb.Connection
-
-    def close(self) -> None:
-        try:
-            self.connection.close()
-        except oracledb.Error as exc:
-            logger.warning("Error closing Oracle session for %s: %s", self.username, exc)
+__all__ = [
+    "OracleConnectionError",
+    "OracleCredentials",
+    "OracleHealthStatus",
+    "OracleSession",
+    "close_connection",
+    "connect_oracle_user",
+    "establish_session",
+    "fetch_session_user",
+    "health_check",
+    "log_oracle_error",
+    "open_connection",
+    "ping_connection",
+    "sanitize_error_message",
+    "validate_connection",
+    "validate_oracle_session",
+]
 
 
 def connect_oracle_user(username: str, password: str) -> OracleSession:
-    """
-    Authenticate via Oracle DBMS using USER credentials (thin mode).
-
-    Authentication is performed by Oracle; this function only opens the session.
-    """
-    settings = get_settings()
-    try:
-        connection = oracledb.connect(
-            user=username,
-            password=password,
-            host=settings.db_host,
-            port=settings.db_port,
-            service_name=settings.db_service,
-        )
-    except oracledb.Error as exc:
-        logger.error("Oracle connection failed for user %s: %s", username, exc)
-        raise OracleConnectionError(str(exc)) from exc
-
-    logger.info("Oracle session established for user %s", username)
-    return OracleSession(username=username, connection=connection)
+    """Legacy helper — opens and validates an Oracle USER session."""
+    return establish_session(OracleCredentials(username=username, password=password))
 
 
 def ping_connection(connection: oracledb.Connection) -> bool:
-    """Lightweight connectivity check for reconnect logic (future phases)."""
-    try:
-        with connection.cursor() as cursor:
-            cursor.execute("SELECT 1 FROM DUAL")
-            cursor.fetchone()
-        return True
-    except oracledb.Error:
-        return False
-
-
-def fetch_session_user(session: OracleSession) -> str | None:
-    """Return the Oracle-authenticated username for the active session."""
-    try:
-        with session.connection.cursor() as cursor:
-            cursor.execute("SELECT USER FROM DUAL")
-            row: tuple[Any, ...] | None = cursor.fetchone()
-            return str(row[0]) if row else None
-    except oracledb.Error as exc:
-        logger.warning("Unable to read session user: %s", exc)
-        return None
+    return validate_connection(connection)

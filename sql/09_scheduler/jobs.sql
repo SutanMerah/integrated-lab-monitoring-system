@@ -1,2 +1,0 @@
--- Phase 2: DBMS_SCHEDULER jobs (server-side coordination)
--- Defined when Oracle layer is implemented.

@@ -50,7 +50,8 @@ class LoginWindow(ttk.Frame):
             anchor=tk.W, pady=(8, 0)
         )
 
-        ttk.Button(self, text="Connect", command=self._submit).pack(anchor=tk.E, pady=(16, 0))
+        self._connect_button = ttk.Button(self, text="Connect", command=self._submit)
+        self._connect_button.pack(anchor=tk.E, pady=(16, 0))
         self.bind("<Return>", lambda _event: self._submit())
 
     def _submit(self) -> None:
@@ -65,6 +66,11 @@ class LoginWindow(ttk.Frame):
     def show_error(self, message: str) -> None:
         self.status_var.set(message)
 
+    def set_busy(self, busy: bool) -> None:
+        state = tk.DISABLED if busy else tk.NORMAL
+        self._connect_button.configure(state=state)
+
     def clear_fields(self) -> None:
         self.password_var.set("")
         self.status_var.set("")
+        self.set_busy(False)

@@ -40,6 +40,10 @@ class BackgroundWorker:
         with self._state_lock:
             return self._state
 
+    @property
+    def is_alive(self) -> bool:
+        return self._thread is not None and self._thread.is_alive()
+
     def start(self) -> None:
         with self._state_lock:
             if self._thread and self._thread.is_alive():

@@ -1,3 +1,3 @@
-from admin_client.services.connection_service import AdminConnectionService
+from admin_client.services.admin_runtime_service import AdminRuntimeService
 
-__all__ = ["AdminConnectionService"]
+__all__ = ["AdminRuntimeService"]

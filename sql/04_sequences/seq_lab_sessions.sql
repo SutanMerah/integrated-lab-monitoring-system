@@ -1,0 +1,5 @@
+CREATE SEQUENCE lab_core.seq_lab_sessions
+  START WITH 1
+  INCREMENT BY 1
+  NOCACHE
+  NOCYCLE;
