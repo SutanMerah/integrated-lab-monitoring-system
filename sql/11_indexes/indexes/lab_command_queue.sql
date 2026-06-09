@@ -1,5 +1,7 @@
 -- sp_poll_client_commands:
 --   WHERE target_client = :client AND command_status = 'PENDING' ORDER BY created_at
+SET DEFINE OFF;
+
 CREATE INDEX lab_core.idx_lab_command_queue_poll
   ON lab_core.lab_command_queue (target_client, command_status, created_at, command_id)
   COMPRESS 2

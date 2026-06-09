@@ -1,5 +1,7 @@
 -- Foreign keys and command lifecycle consistency
 
+SET DEFINE OFF;
+
 ALTER TABLE lab_core.lab_command_queue
   MODIFY (
     command_id      CONSTRAINT nn_lab_command_queue_command_id NOT NULL,

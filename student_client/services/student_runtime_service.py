@@ -23,7 +23,8 @@ from student_client.services.command_polling_service import ClaimedCommand, Comm
 from student_client.services.connection_service import StudentConnectionService
 from student_client.services.heartbeat_service import HeartbeatService
 from student_client.services.reconnect_monitor_service import ReconnectMonitorService
-from student_client.ui.lock_screen import LockScreenController
+from student_client.services.violation_monitoring_service import ViolationMonitoringService
+from student_client.ui.enhanced_lock_screen import EnhancedLockScreenController
 
 logger = get_logger(__name__)
 
@@ -41,7 +42,7 @@ class StudentRuntimeService:
         self,
         connection_service: StudentConnectionService,
         dispatcher: UiDispatcher,
-        lock_screen: LockScreenController,
+        lock_screen: EnhancedLockScreenController,
         *,
         on_status: Callable[[str], None],
         on_lock_state: Callable[[bool], None],
@@ -61,6 +62,7 @@ class StudentRuntimeService:
 
         executor = connection_service.query_executor
         self._heartbeat = HeartbeatService(executor)
+        self._violation_monitor = ViolationMonitoringService(executor)
         self._polling = CommandPollingService(
             executor,
             on_lock=self._handle_lock_command,
@@ -200,6 +202,7 @@ class StudentRuntimeService:
 
         def apply() -> None:
             self._lock_screen.apply_lock(command.target_client, command.command_id)
+            self._violation_monitor.set_lock_context(command.command_id)
             self._on_lock_state(True)
             self._dispatch_status(
                 f"Terminal locked by administrator (command {command.command_id})."
@@ -212,6 +215,7 @@ class StudentRuntimeService:
 
         def apply() -> None:
             self._lock_screen.apply_unlock()
+            self._violation_monitor.clear_lock_context()
             self._on_lock_state(False)
             self._dispatch_status(f"Terminal unlocked (command {command.command_id}).")
 
@@ -251,6 +255,29 @@ class StudentRuntimeService:
                 "Graceful Oracle disconnect procedure failed: %s",
                 sanitize_error_message(str(exc)),
             )
+
+    def report_violation(self, violation_type: str, description: str) -> None:
+        """Report a lock screen violation to the database."""
+        if not self._lock_screen.is_locked:
+            return
+        
+        client_id = self._connection.session_manager.username
+        if not client_id:
+            logger.warning("Cannot report violation: no client_id available")
+            return
+        
+        def report() -> None:
+            success = self._violation_monitor.log_violation(
+                client_id,
+                violation_type,
+                description,
+                severity="WARNING",
+            )
+            if success:
+                self._lock_screen.increment_violation_count()
+        
+        # Run in background thread to not block UI
+        threading.Thread(target=report, name="violation-reporter", daemon=True).start()
 
     def _dispatch_status(self, message: str) -> None:
         self._dispatcher.dispatch_safe(self._on_status, message)

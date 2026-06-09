@@ -59,6 +59,7 @@ class MainWindow(ttk.Frame):
                 "heartbeat",
                 "health",
                 "pending",
+                "violations",
                 "ip",
             ),
             headings=(
@@ -68,6 +69,7 @@ class MainWindow(ttk.Frame):
                 "Last heartbeat",
                 "HB health",
                 "Pending cmds",
+                "🚨 Violations",
                 "IP",
             ),
         )
@@ -154,7 +156,7 @@ class MainWindow(ttk.Frame):
 
     def set_command_message(self, message: str, success: bool) -> None:
         self.command_var.set(message)
-        self.command_var.configure(foreground="green" if success else "red")
+        self.command_label.configure(foreground="green" if success else "red")
 
     def get_selected_client_id(self) -> str | None:
         manual = self.selected_client_var.get().strip().upper()
@@ -177,6 +179,7 @@ class MainWindow(ttk.Frame):
                     self._fmt_ts(row.last_heartbeat),
                     row.heartbeat_health,
                     str(row.pending_command_count),
+                    str(row.violation_count) if row.violation_count > 0 else "",
                     row.ip_address or "",
                 )
                 for row in snapshot.clients

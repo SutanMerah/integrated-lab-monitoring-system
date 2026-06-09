@@ -69,7 +69,7 @@ class MainWindow(ttk.Frame):
 
     def set_command_message(self, message: str, success: bool) -> None:
         self.command_var.set(message)
-        self.command_var.configure(foreground="green" if success else "red")
+        self.command_label.configure(foreground="green" if success else "red")
 
     def set_status(self, message: str) -> None:
         self.status_var.set(message)

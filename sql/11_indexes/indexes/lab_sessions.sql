@@ -1,4 +1,6 @@
 -- v_active_lab_sessions: WHERE session_status = 'ACTIVE'
+SET DEFINE OFF;
+
 CREATE INDEX lab_core.idx_lab_sessions_active
   ON lab_core.lab_sessions (session_status, started_at DESC, session_id)
   COMPRESS 1

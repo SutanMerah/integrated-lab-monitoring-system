@@ -1,3 +1,5 @@
+SET DEFINE OFF;
+
 ALTER TABLE lab_core.lab_activity_logs
   MODIFY (
     log_id          CONSTRAINT nn_lab_activity_logs_log_id NOT NULL,

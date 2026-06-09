@@ -1,4 +1,3 @@
--- Register or refresh terminal row on client connect (identity = SESSION_USER).
 CREATE OR REPLACE PROCEDURE lab_core.sp_register_client_status (
   p_client_name IN VARCHAR2 DEFAULT NULL,
   p_ip_address  IN VARCHAR2 DEFAULT NULL
@@ -41,11 +40,8 @@ BEGIN
       l_client_id
     );
 
-  lab_core.sp_log_activity(
-    p_client_id     => l_client_id,
-    p_activity_type => 'CLIENT_REGISTER',
-    p_description   => 'Client registered or reconnected.'
-  );
+  -- 🔴 MATIKAN INI DULU
+  -- lab_core.sp_log_activity(...);
 
   COMMIT;
 EXCEPTION

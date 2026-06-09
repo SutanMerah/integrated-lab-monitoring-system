@@ -1,3 +1,5 @@
+SET DEFINE OFF;
+
 ALTER TABLE lab_core.lab_sessions
   MODIFY (
     session_id      CONSTRAINT nn_lab_sessions_session_id NOT NULL,

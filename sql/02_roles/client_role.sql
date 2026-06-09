@@ -9,5 +9,5 @@ CREATE ROLE client_role;
 
 GRANT CREATE SESSION TO client_role;
 
-COMMENT ON ROLE client_role IS
-  'Lab terminal clients: heartbeat, poll own commands, update own client status.';
+--COMMENT ON ROLE client_role IS
+ -- 'Lab terminal clients: heartbeat, poll own commands, update own client status.';

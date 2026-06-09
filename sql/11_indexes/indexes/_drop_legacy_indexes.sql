@@ -1,4 +1,6 @@
 -- Idempotent: remove indexes previously created in sql/05_tables (pre-11_indexes layout)
+SET DEFINE OFF;
+
 BEGIN
   FOR r IN (
     SELECT column_value AS index_name

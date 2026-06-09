@@ -3,6 +3,8 @@
 
 -- sp_detect_offline_clients:
 --   WHERE status = 'ONLINE' AND (last_heartbeat IS NULL OR last_heartbeat < :cutoff)
+SET DEFINE OFF;
+
 CREATE INDEX lab_core.idx_lab_client_status_offline_detect
   ON lab_core.lab_client_status (status, last_heartbeat)
   COMPRESS 1

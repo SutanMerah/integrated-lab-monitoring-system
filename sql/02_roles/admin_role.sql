@@ -10,5 +10,5 @@ CREATE ROLE admin_role;
 -- Session capability only; object privileges are granted in sql/09_grants/
 GRANT CREATE SESSION TO admin_role;
 
-COMMENT ON ROLE admin_role IS
-  'Lab monitoring administrators: monitor clients, enqueue commands, manage lab sessions.';
+--COMMENT ON ROLE admin_role IS
+ -- 'Lab monitoring administrators: monitor clients, enqueue commands, manage lab sessions.';

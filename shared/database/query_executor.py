@@ -120,7 +120,7 @@ class QueryExecutor:
         self.execute_plsql(
             """
             BEGIN
-              DBMS_APPLICATION_INFO.SET_MODULE(
+                  DBMS_APPLICATION_INFO.SET_MODULE(
                 module_name => :module,
                 action_name => :action
               );
@@ -128,17 +128,17 @@ class QueryExecutor:
             """,
             {"module": module[:64], "action": action[:64]},
         )
-
     def fetch_ref_cursor_procedure(
         self,
         procedure_name: str,
-        in_parameters: Sequence[Any] | None = None,
+        in_parameters: Sequence[Any],
     ) -> list[tuple[Any, ...]]:
-        """Call a procedure with one OUT REF CURSOR (last parameter)."""
+        """
+        Call a stored procedure that returns a REF CURSOR as its last OUT parameter
+        and return the rows as a list of tuples.
+        """
         return self._session_manager.run_with_connection(
-            lambda conn: self._fetch_ref_cursor_procedure(
-                conn, procedure_name, in_parameters or []
-            )
+            lambda conn: self._fetch_ref_cursor_procedure(conn, procedure_name, in_parameters)
         )
 
     def _fetch_all(
@@ -257,17 +257,22 @@ class QueryExecutor:
         procedure_name: str,
         in_parameters: Sequence[Any],
     ) -> list[tuple[Any, ...]]:
-        ref_cursor = connection.cursor()
         try:
-            params = list(in_parameters) + [ref_cursor]
             with connection.cursor() as cursor:
+                ref_cursor_var = cursor.var(oracledb.DB_TYPE_CURSOR)
+
+                params = list(in_parameters) + [ref_cursor_var]
                 cursor.callproc(procedure_name, params)
-            rows = ref_cursor.fetchall()
-            return list(rows) if rows else []
+
+                ref_cursor = ref_cursor_var.getvalue()
+                rows = ref_cursor.fetchall()
+
+                return list(rows) if rows else []
+
         except oracledb.Error as exc:
-            self._log_and_raise("fetch_ref_cursor_procedure", procedure_name, None, exc)
-        finally:
-            ref_cursor.close()
+            self._log_and_raise(
+                "fetch_ref_cursor_procedure", procedure_name, None, exc
+            )
 
     @staticmethod
     def _rollback(connection: oracledb.Connection) -> None:

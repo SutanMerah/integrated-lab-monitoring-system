@@ -18,9 +18,14 @@ GRANT CREATE PROCEDURE TO lab_core;
 GRANT CREATE TRIGGER TO lab_core;
 GRANT CREATE JOB TO lab_core;
 
+GRANT CREATE TYPE TO lab_core;
+
 -- Required for DBMS_SCHEDULER jobs owned by LAB_CORE
 GRANT CREATE ANY JOB TO lab_core;
 GRANT MANAGE SCHEDULER TO lab_core;
+
+-- Required for DBMS_RLS usage in LAB_CORE-owned objects
+GRANT EXECUTE ON DBMS_RLS TO lab_core;
 
 ALTER USER lab_core DEFAULT ROLE ALL;
 ALTER USER lab_core ACCOUNT UNLOCK;

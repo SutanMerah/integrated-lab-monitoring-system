@@ -21,6 +21,7 @@ class ClientStatusRow:
     oracle_username: str
     heartbeat_health: str
     pending_command_count: int
+    violation_count: int
     updated_at: Any
 
 
@@ -34,18 +35,21 @@ class ClientMonitorService:
         self._executor.set_application_info(APP_MODULE, APP_ACTION_MONITOR)
         sql = f"""
             SELECT
-              client_id,
-              client_name,
-              status,
-              session_status,
-              last_heartbeat,
-              ip_address,
-              oracle_username,
-              heartbeat_health,
-              pending_command_count,
-              updated_at
-            FROM {VIEW_CLIENT_DASHBOARD}
-            ORDER BY client_id
+              cd.client_id,
+              cd.client_name,
+              cd.status,
+              cd.session_status,
+              cd.last_heartbeat,
+              cd.ip_address,
+              cd.oracle_username,
+              cd.heartbeat_health,
+              cd.pending_command_count,
+              cd.updated_at,
+              NVL((SELECT COUNT(*) 
+                   FROM lab_core.lab_lock_violations lv 
+                   WHERE lv.client_id = cd.client_id), 0) AS violation_count
+            FROM {VIEW_CLIENT_DASHBOARD} cd
+            ORDER BY cd.client_id
         """
         try:
             rows = self._executor.fetch_all(sql)
@@ -64,6 +68,7 @@ class ClientMonitorService:
                 oracle_username=str(row[6]),
                 heartbeat_health=str(row[7]),
                 pending_command_count=int(row[8] or 0),
+                violation_count=int(row[10] or 0),
                 updated_at=row[9],
             )
             for row in rows

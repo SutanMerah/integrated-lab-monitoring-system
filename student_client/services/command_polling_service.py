@@ -64,6 +64,7 @@ class CommandPollingService:
         """Atomically claim pending commands via sp_poll_client_commands."""
         self._executor.set_application_info(APP_MODULE, APP_ACTION_POLLING)
         rows = self._executor.fetch_ref_cursor_procedure(PROC_POLL, [])
+        logger.info("Rows from poll: %s", rows)
         claimed: list[ClaimedCommand] = []
         for row in rows:
             if row[0] is None:
@@ -92,9 +93,11 @@ class CommandPollingService:
         return claimed
 
     def process_cycle(self) -> int:
+        logger.info("Polling cycle triggered")
         """Poll (claim) and execute commands; returns successfully finalized count."""
         try:
             commands = self.claim_commands()
+            logger.info("Processing commands: %s", commands)
         except OracleQueryError as exc:
             logger.warning("Command poll/claim failed: %s", exc)
             self._notify_status(str(exc), False)

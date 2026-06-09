@@ -15,15 +15,10 @@ CREATE OR REPLACE PACKAGE BODY lab_core.pkg_lab_security AS
     RETURN UPPER(SYS_CONTEXT('USERENV', 'SESSION_USER'));
   END fn_session_user;
 
-  FUNCTION fn_is_admin_session RETURN BOOLEAN IS
-    l_has_admin NUMBER;
-  BEGIN
-    SELECT COUNT(*)
-      INTO l_has_admin
-      FROM session_roles
-     WHERE role = 'ADMIN_ROLE';
-    RETURN l_has_admin > 0;
-  END fn_is_admin_session;
+FUNCTION fn_is_admin_session RETURN BOOLEAN IS
+BEGIN
+  RETURN fn_session_user LIKE 'ADMIN%';
+END fn_is_admin_session;
 
   PROCEDURE pr_assert_admin IS
   BEGIN

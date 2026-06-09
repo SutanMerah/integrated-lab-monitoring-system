@@ -1,6 +1,8 @@
 -- Supplemental integrity for lab_client_status
 -- Base PK/CK created in sql/05_tables/lab_client_status.sql
 
+SET DEFINE OFF;
+
 ALTER TABLE lab_core.lab_client_status
   MODIFY (
     client_id       CONSTRAINT nn_lab_client_status_client_id NOT NULL,

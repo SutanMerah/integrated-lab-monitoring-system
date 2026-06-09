@@ -1,4 +1,6 @@
 -- v_recent_activity_logs / admin activity tail
+SET DEFINE OFF;
+
 CREATE INDEX lab_core.idx_lab_activity_logs_recent
   ON lab_core.lab_activity_logs (created_at DESC, log_id)
   TABLESPACE users;

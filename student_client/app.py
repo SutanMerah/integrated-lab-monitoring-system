@@ -7,7 +7,7 @@ from shared.logging.logger import get_logger, setup_logging
 from shared.threading.ui_dispatcher import UiDispatcher
 from student_client.services.connection_service import StudentConnectionService
 from student_client.services.student_runtime_service import StudentRuntimeService
-from student_client.ui.lock_screen import LockScreenController
+from student_client.ui.enhanced_lock_screen import EnhancedLockScreenController
 from student_client.ui.login_window import LoginWindow
 from student_client.ui.main_window import MainWindow
 
@@ -27,7 +27,10 @@ class StudentApplication:
         self.dispatcher.schedule_polling()
 
         self.connection_service = StudentConnectionService()
-        self.lock_screen = LockScreenController(self.root)
+        self.lock_screen = EnhancedLockScreenController(
+            self.root,
+            on_violation=self._handle_violation,
+        )
         self._runtime: StudentRuntimeService | None = None
         self._main_window: MainWindow | None = None
         self._connecting = False
@@ -118,6 +121,11 @@ class StudentApplication:
     def run(self) -> None:
         self.root.mainloop()
 
+    def _handle_violation(self, violation_type: str, description: str) -> None:
+        """Handle lock screen violation callback."""
+        if self._runtime is not None:
+            self._runtime.report_violation(violation_type, description)
+
     def _on_close(self) -> None:
         if self.lock_screen.is_locked:
             logger.info("Window close ignored while terminal is locked.")
@@ -128,3 +136,11 @@ class StudentApplication:
         elif self.connection_service.session_manager.is_connected:
             self.connection_service.disconnect()
         self.root.destroy()
+
+def main():
+    app = StudentApplication()
+    app.run()
+
+
+if __name__ == "__main__":
+    main()

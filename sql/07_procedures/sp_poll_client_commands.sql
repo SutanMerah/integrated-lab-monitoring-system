@@ -47,20 +47,17 @@ BEGIN
         CAST(NULL AS TIMESTAMP WITH TIME ZONE) AS created_at
       FROM dual
       WHERE 1 = 0;
-  ELSE
-    OPEN p_result FOR
-      SELECT
-        q.command_id,
-        q.target_client,
-        q.command_type,
-        q.command_status,
-        q.created_at
-      FROM lab_core.lab_command_queue q
-     WHERE q.command_id IN (
-             SELECT COLUMN_VALUE
-               FROM TABLE(CAST(l_claimed AS lab_core.t_number_table))
-           )
-     ORDER BY q.created_at;
-  END IF;
+ELSE
+  OPEN p_result FOR
+    SELECT q.command_id,
+           q.target_client,
+           q.command_type,
+           q.command_status,
+           q.created_at
+    FROM lab_core.lab_command_queue q
+    WHERE q.target_client = l_client_id
+      AND q.command_status = 'RECEIVED'
+    ORDER BY q.created_at;
+END IF;
 END sp_poll_client_commands;
 /
